@@ -236,6 +236,12 @@ export default function TimeGridEvent({
     ? dayBoundariesDateTime?.start
     : (calendarEvent.start as Temporal.ZonedDateTime)
 
+  const relativeEndWithinDayBoundary =
+    dayBoundariesDateTime &&
+    calendarEvent.end.toString() > dayBoundariesDateTime.end.toString()
+      ? dayBoundariesDateTime.end
+      : (calendarEvent.end as Temporal.ZonedDateTime)
+
   return (
     <>
       <div
@@ -263,7 +269,7 @@ export default function TimeGridEvent({
           )}%`,
           height: `${getEventHeight(
             relativeStartWithinDayBoundary,
-            calendarEvent.end as Temporal.ZonedDateTime,
+            relativeEndWithinDayBoundary,
             $app.config.dayBoundaries.value,
             $app.config.timePointsPerDay
           )}%`,

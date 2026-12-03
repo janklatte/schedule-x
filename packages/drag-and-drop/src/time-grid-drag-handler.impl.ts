@@ -148,30 +148,33 @@ export default class TimeGridDragHandlerImpl implements TimeGridDragHandler {
     let currentDiff = this.lastDaysDiff
     if (this.$app.config.direction === 'rtl') currentDiff = -currentDiff
 
-    if (
-      newStart.epochNanoseconds <
-      (
-        addDays(
-          this.dayBoundariesDateTime.start,
-          currentDiff
-        ) as Temporal.ZonedDateTime
-      ).epochNanoseconds
-    )
-      return
-    if (
-      newEnd.epochNanoseconds >
-      (
-        addDays(
-          this.dayBoundariesDateTime.end,
-          currentDiff
-        ) as Temporal.ZonedDateTime
-      ).epochNanoseconds
-    )
-      return
+    const { start, end } = this.dayBoundariesDateTime
+    const dayStart = addDays(start, currentDiff) as Temporal.ZonedDateTime
+    const dayEnd = addDays(end, currentDiff) as Temporal.ZonedDateTime
+    if (this.movesFurtherOutside(newStart, newEnd, dayStart, dayEnd)) return
 
     this.eventCopy.start = newStart
     this.eventCopy.end = newEnd
     this.updateCopy(this.eventCopy)
+  }
+
+  // An event that already reaches past the visible bounds may move towards
+  // them, but no event may move further out.
+  private movesFurtherOutside(
+    newStart: Temporal.ZonedDateTime,
+    newEnd: Temporal.ZonedDateTime,
+    boundStart: Temporal.ZonedDateTime,
+    boundEnd: Temporal.ZonedDateTime
+  ) {
+    const { start, end } = this.eventCopy as {
+      start: Temporal.ZonedDateTime
+      end: Temporal.ZonedDateTime
+    }
+    const cmp = Temporal.ZonedDateTime.compare
+    return (
+      (cmp(newStart, boundStart) < 0 && cmp(newStart, start) < 0) ||
+      (cmp(newEnd, boundEnd) > 0 && cmp(newEnd, end) > 0)
+    )
   }
 
   private mod(n: number, m: number): number {
@@ -220,15 +223,8 @@ export default class TimeGridDragHandlerImpl implements TimeGridDragHandler {
       newEndDate
     )
 
-    if (
-      newStart.epochNanoseconds <
-      (this.$app.calendarState.range.value as DateRange).start.epochNanoseconds
-    )
-      return
-    if (
-      newEnd.epochNanoseconds >
-      (this.$app.calendarState.range.value as DateRange).end.epochNanoseconds
-    )
+    const range = this.$app.calendarState.range.value as DateRange
+    if (this.movesFurtherOutside(newStart, newEnd, range.start, range.end))
       return
 
     this.setDateAndResourceIdForEventCopy(newStart, newEnd, newResourceId)

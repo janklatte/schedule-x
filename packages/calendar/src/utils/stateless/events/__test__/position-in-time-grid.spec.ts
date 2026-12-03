@@ -88,4 +88,34 @@ describe('Position in time grid', () => {
     expect(result['2019-12-31'].timeGridEvents).toEqual([event1])
     expect(result['2020-01-01'].timeGridEvents.length).toBe(0)
   })
+  it('should add a time grid event that ends after the day boundary of a single day range', () => {
+    const $app = __createAppWithViews__({
+      dayBoundaries: {
+        start: '08:00',
+        end: '18:00',
+      },
+      timezone: 'UTC',
+      defaultView: 'day',
+      selectedDate: Temporal.PlainDate.from('2020-01-01'),
+    })
+    $app.calendarState.range.value = {
+      start: Temporal.ZonedDateTime.from('2020-01-01T08:00:00+00:00[UTC]'),
+      end: Temporal.ZonedDateTime.from('2020-01-01T18:00:00+00:00[UTC]'),
+    }
+    const event1 = createEvent({
+      start: Temporal.ZonedDateTime.from('2020-01-01T08:00:00.00+00:00[UTC]'),
+      end: Temporal.ZonedDateTime.from('2020-01-01T18:30:00.00+00:00[UTC]'),
+      id: '1',
+    })
+    const event2 = createEvent({
+      start: Temporal.ZonedDateTime.from('2020-01-01T06:00:00.00+00:00[UTC]'),
+      end: Temporal.ZonedDateTime.from('2020-01-01T07:00:00.00+00:00[UTC]'),
+      id: '2',
+    })
+    const week = createWeek($app)
+
+    const result = positionInTimeGrid([event1, event2], week, $app)
+
+    expect(result['2020-01-01'].timeGridEvents).toEqual([event1])
+  })
 })

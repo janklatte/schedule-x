@@ -17,10 +17,10 @@ export const positionInTimeGrid = (
     const range = $app.calendarState.range.value as DateRange
 
     if (
-      (event.start as Temporal.ZonedDateTime).epochNanoseconds >=
-        range.start.epochNanoseconds &&
-      (event.end as Temporal.ZonedDateTime).epochNanoseconds <=
-        range.end.epochNanoseconds
+      (event.start as Temporal.ZonedDateTime).epochNanoseconds <
+        range.end.epochNanoseconds &&
+      (event.end as Temporal.ZonedDateTime).epochNanoseconds >
+        range.start.epochNanoseconds
     ) {
       let date = dateFromDateTime(event.start.toString())
 
