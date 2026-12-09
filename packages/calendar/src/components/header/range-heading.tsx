@@ -14,25 +14,19 @@ export default function RangeHeading() {
   const [currentHeading, setCurrentHeading] = useState<string>('' as string)
 
   useSignalEffect(() => {
-    if (
-      $app.calendarState.view.value === InternalViewName.Week ||
-      $app.calendarState.view.value === InternalViewName.ResourceWeek
-    ) {
-      setCurrentHeading(
-        getMonthAndYearForDateRange(
-          $app,
-          ($app.calendarState.range.value as DateRange).start,
-          ($app.calendarState.range.value as DateRange).end
-        )
-      )
-    }
+    const view = $app.calendarState.view.value
+    const range = $app.calendarState.range.value as DateRange | null
 
     if (
-      $app.calendarState.view.value === InternalViewName.MonthGrid ||
-      $app.calendarState.view.value === InternalViewName.Day ||
-      $app.calendarState.view.value === InternalViewName.MonthAgenda
+      view === InternalViewName.MonthGrid ||
+      view === InternalViewName.Day ||
+      view === InternalViewName.MonthAgenda
     ) {
       setCurrentHeading(getMonthAndYearForSelectedDate($app))
+    } else if (range) {
+      setCurrentHeading(
+        getMonthAndYearForDateRange($app, range.start, range.end)
+      )
     }
   })
 

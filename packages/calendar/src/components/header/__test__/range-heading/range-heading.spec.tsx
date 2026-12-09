@@ -6,7 +6,7 @@ import {
 } from '@schedule-x/shared/src/utils/stateless/testing/unit/unit-testing-library.impl'
 import { createCalendarAppSingleton } from '../../../../factory'
 import { renderComponent } from './utils'
-import { screen } from '@testing-library/preact'
+import { act, screen } from '@testing-library/preact'
 import { viewMonthGrid } from '../../../../views/month-grid'
 import { viewWeek } from '../../../../views/week'
 import { viewDay } from '../../../../views/day'
@@ -36,5 +36,27 @@ describe('RangeHeading', () => {
         expect(screen.queryByText(expectedRangeHeading)).toBeTruthy()
       }
     )
+  })
+
+  it('should follow the range in views without a dedicated heading', () => {
+    const $app = createCalendarAppSingleton(
+      {
+        locale: 'en-US',
+        selectedDate: Temporal.PlainDate.from('2026-12-09'),
+        views: [viewWeek, { ...viewDay, name: 'resource-day' }],
+      },
+      []
+    )
+    renderComponent($app)
+    expect(screen.queryByText('December 2026')).toBeTruthy()
+
+    act(() => {
+      $app.calendarState.setView(
+        'resource-day',
+        Temporal.PlainDate.from('2027-01-14')
+      )
+    })
+
+    expect(screen.queryByText('January 2027')).toBeTruthy()
   })
 })
